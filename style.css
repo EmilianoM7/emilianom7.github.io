@@ -15,8 +15,9 @@
   --line: #777777;
   --text: #e1e1e1;
   --text-muted: #a0a0a0;
-  --text-muted2: #72d2ff;
-  --accent: #72d2ff;
+  --text-muted2: #738CFF;
+  --link: #72d2ff ;
+  --accent: #738CFF;
   --font-display: 'Varela', sans-serif;
   --font-body: 'Inter', sans-serif;
   --radius: 4px;
@@ -54,11 +55,8 @@ header{
   text-align: center;
 }
 
-header h1{
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(2rem, 6vw, 2.75rem);
-  margin: 0 0 var(--space-1);
+h1{
+  margin: 0 0 var(--space-2);
   letter-spacing: -0.01em;
 }
 
@@ -73,6 +71,9 @@ nav{
   max-width: var(--max-width);
   padding: 0 var(--space-3);
   display: flex;
+  position: sticky;
+  top: 0;
+  background-color: #0e0e0e;
   justify-content: center;
   border-bottom: 1px solid var(--line);
 }
@@ -120,7 +121,7 @@ nav button:focus-visible{
 main{
   width: 100%;
   max-width: var(--max-width);
-  padding: var(--space-5) var(--space-3);
+  padding: var(--space-2) var(--space-2);
   flex: 1;
 }
 
@@ -136,10 +137,10 @@ section h2{
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.6rem;
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-2);
 }
 
-section lbl{
+lbl{
   font-size: 0.9rem;
   color: var(--text-muted2);
 }
@@ -147,6 +148,16 @@ section lbl{
 section p{
   color: var(--text-muted);
   margin: 0 0 var(--space-2);
+  white-space: pre-line;
+}
+
+.sep{
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-top: var(--space-2);
+
 }
 
 .avatar{
@@ -154,8 +165,7 @@ section p{
   height: 128px;
   border-radius: 50%;
   object-fit: cover;
-  
-  margin: 0 auto var(--space-3);
+  margin: 0 auto var(--space-2);
   border: 1px solid var(--line);
 }
 
@@ -198,7 +208,7 @@ section p{
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.1rem;
-  margin: 0 0 var(--space-1);
+  margin: 0 0 0;
 }
 
 .project p{
@@ -215,14 +225,15 @@ section p{
 .contact-list li{
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--line);
+  margin: 0 0 var(--space-0);
 }
 
 .contact-list li:last-child{
   border-bottom: none;
 }
 
-.contact-list a{
-  color: var(--text);
+a{
+  color: var(--link);
   text-decoration: none;
   font-size: 0.95rem;
   display: flex;
@@ -261,3 +272,4 @@ footer{
     transition: none;
   }
 }
+

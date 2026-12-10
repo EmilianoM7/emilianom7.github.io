@@ -80,25 +80,48 @@ function agregarTab(texto, id) {
   return { btn, section };
 }
 
+function insertarSubtitulo(padre = document.body, texto){
+  const h2 = document.createElement("h2");
+  h2.textContent = texto;
+  padre.appendChild(h2);
+}
+
 // agregar entrada 
-function insertarEntrada(section, titulo, parrafo, etiqueta, imagen ) {
+function insertarEntrada(section, titulo, subtitulo, parrafo, link, imagen ) {
   const entrada = insertarElemento(section.section,"div", "", {class:"project"});
   insertarElemento(entrada, "img","",{src:imagen});
-
-  const texto = insertarElemento(entrada,"div", "", {class:"project-body"});
-  insertarElemento(texto, "h3",titulo,"");
-  insertarElemento(texto, "p",parrafo,"");
-  insertarElemento(texto, "lbl",etiqueta,"");
+  const divTexto = insertarElemento(entrada,"div", "", {class:"project-body"});
+  insertarElemento(divTexto, "h3",titulo,"");
+  insertarElemento(divTexto, "lbl",subtitulo,"");
+  insertarElemento(divTexto, "p",parrafo,"");
+  if(link){
+    //const li = insertarElemento(divTexto,"li", "", "");
+    insertarLink(divTexto, "Link al repositorio", link);
+    //insertarItemContacto(divTexto, "", "Link al repositorio", link);
+  }
 }
 
 // agregar intem contacto
-function insertarLink(section, titulo, texto, enlace, imagen) {
+function insertarItemContacto(section, titulo, texto, enlace, imagen) {
   const li = insertarElemento(section,"li", "", "");
   insertarElemento(li,"span", titulo, "");
-
-  const a = insertarElemento(li,"a", texto, {href:enlace, target:"_blank", rel:"noopener noreferrer"});
+  insertarLink(li, texto, enlace);
   //insertarElemento(a,"img", "", {src:imagen, class:"icon"})
 }
+
+function insertarLink(section, texto, enlace) {
+  insertarElemento(section,"a", "-> " + texto, {href:enlace, target:"_blank", rel:"noopener noreferrer"});
+}
+
+function insertarLinkCV(section) {
+  insertarItemContacto(section,
+    "Curriculum Vitae",
+    "CV_Gustavo_Maldonado_Desarrollo.pdf",
+    "files/CV_Gustavo_Maldonado_Desarrollo.pdf",
+    ""
+  );
+}
+
 
 // GENERACION PAGINA
 const nav = document.createElement("nav");
@@ -111,67 +134,92 @@ document.body.append(nav, main);
 const buttons = [];
 const sections = [];
 
+// SECCION Sobre mí
 const sobreMi = agregarTab("Sobre mí", "sobre-mi");
 insertarElemento(sobreMi.section, "img","",{src:"images/profile.jpg", class:"avatar"});
-insertarElemento(sobreMi.section, "h1", "Maldonado, Gustavo Emiliano");
-
-insertarElemento(sobreMi.section, "p", `
-Estudiante de 3-4º año de Ingeniería en Sistemas de Información en UTN FRC,
-   con experiencia académica y práctica trabajando con Java-Maven, Python, Android Studio,
-    Node.JS, React, Spring, Git y SQL.
+insertarElemento(sobreMi.section, "h1", "Emiliano Maldonado");
+insertarElemento(sobreMi.section, "p", 
+  `Estudiante de 3-4º año de Ingeniería en Sistemas de Información en UTN FRC,
+   con experiencia académica y práctica trabajando con Java-Maven, SQL, Git, Python, Android Studio,
+    Node.JS, React y Spring.
 ` ,"");
+insertarElemento(sobreMi.section, "lbl", 
+  "Java-Maven | SQL | Git | Python | Android | Node.JS | React | Spring");
+insertarElemento(sobreMi.section, "div", "", {class:"sep"})
+const linkCV = insertarElemento(sobreMi.section,"ul", "", {class:"contact-list"});
+insertarLinkCV(linkCV);
 
+// SECCION Formacion
 const formacion = agregarTab("Formacion", "formacion");
 insertarEntrada(formacion,
   "Ingeniería en Sistemas de Información",
-  "Actualmente cursando 3-4º de la carrera.",
-  "Universidad Tecnológica Nacional - 2023",
+  "Universidad Tecnológica Nacional | 2023-Actualidad",
+  "Actualmente cursando 3-4º de la carrera." + "\n" + 
+  "Materias relevantes: Ingeniería de Software, Sistemas Operativos, Algoritmos y Estructuras de Datos, Bases de Datos.",
+  "",
   "images/utn-logo.png"
 );
+/*
+insertarEntrada(formacion,
+  "Licenciatura en Ciencias de Datos",
+  "Actualmente cursando 3-4º de la carrera.",
+  "Universidad Tecnológica Nacional | 2027-Actualidad",
+  "",
+  "images/utn-logo.png"
+);
+*/
 insertarEntrada(formacion,
   "Instructor de Analista del Conocimiento (Java - SQL)",
+  "Plan 111 mil - Complejo de Capacitación Laboral Com.Ca.L | 2018",
   "Curso intensivo de desarrollo de aplicaciones de escritorio en java y con bases de datos mySQL.",
-  "Plan 111 mil - Complejo de Capacitación Laboral Com.Ca.L - 2018",
+  "",
   "images/java.jpg"
 );
 insertarEntrada(formacion,
   "Desarrollo de Apps Móviles (Android - iOS)",
-  "Curso intensivo de desarrollo de aplicaciones mobile con AndroidStudio.",
   "Google y Universidad Complutense de Madrid",
+  "Curso intensivo de desarrollo de aplicaciones mobile con AndroidStudio.",
+  "",
   "images/android.png"
 );
 
 const proyectos = agregarTab("Proyectos", "proyectos");
 insertarEntrada(proyectos,
-  "pos26",
-  "Sistema de punto de venta, gestion de inventario y cuantas corrientes",
-  "Java/Swing - SQLite",
+  "UTN_EZ - Seguimiento de Carrera simplificado",
+  "Java | Android",
+  "* Problema: la complejidad que tiene un sistema de materias correlativas de una carrera" + "\n" +
+  "* Solucion: Una apicacion que permita visualizar las materias aprobadas y las disponibles para cursar, " +
+  "junto con informacion extra (notas, promedios, puntos de electiva, etc)",
+  "https://github.com/EmilianoM7/UTN_EZ",
   "https://placehold.co/200x200/2a2822/9c968a?text=P"
 );
 insertarEntrada(proyectos,
-  "UTN_EZ",
-  "Calculo de correlativas de las carreras de la UTN, info de materias.",
-  "Android - Java",
+  "pos26 - Sistema de punto de venta",
+  "Java/Swing | SQLite",
+  "Sistema de punto de venta, gestion de inventario y cuantas corrientes",
+  "https://github.com/EmilianoM7/pos26",
   "https://placehold.co/200x200/2a2822/9c968a?text=P"
 );
 insertarEntrada(proyectos,
   "ParkingTime",
-  "Calculadora simple de tarifas por hora y fraccion.",
-  "Android - Java",
+  "Java | Android",
+  "Calculadora rapida de tarifas por hora y fraccion.",
+  "https://github.com/EmilianoM7/ParkingTime",
   "https://placehold.co/200x200/2a2822/9c968a?text=P"
 );
 
 const contacto = agregarTab("Contacto", "contacto");
 const link = insertarElemento(contacto.section,"ul", "", {class:"contact-list"});
-insertarLink(link,
+insertarItemContacto(link,
   "Correo",
   "m7.gustavo@gmail.com",
   "mailto:m7.gustavo@gmail.com",
   "images/mailW.png"
 );
-insertarLink(link,
+insertarItemContacto(link,
   "GitHub",
   "github.com/EmilianoM7",
   "https://github.com/EmilianoM7",
   "images/Git.png"
 );
+insertarLinkCV(link);
