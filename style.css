@@ -177,7 +177,7 @@ section p{
   align-items: flex-start;
 }
 
-.project img{
+.project img:not(.sin-estilo){
   width: 88px;
   height: 88px;
   object-fit: cover;
