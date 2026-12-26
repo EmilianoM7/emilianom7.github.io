@@ -139,8 +139,8 @@ export function insertarLink(section, texto, enlace) {
 export function insertarLinkCV(section) {
   insertarItemContacto(section,
     "Curriculum Vitae",
-    "CV_Gustavo_Maldonado_Desarrollo.pdf",
-    "files/CV_Gustavo_Maldonado_Desarrollo.pdf",
+    "CV_Gustavo_Maldonado.pdf",
+    "files/CV_Gustavo_Maldonado.pdf",
     ""
   );
 }

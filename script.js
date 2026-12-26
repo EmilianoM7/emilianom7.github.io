@@ -83,6 +83,12 @@ g.insertarItemContacto(link,
   "images/mailW.png"
 );
 g.insertarItemContacto(link,
+  "LinkedIn",
+  "Emiliano_Maldonado",
+  "https://linkedin.com/in/emiliano-maldonado-16b246211",
+  "images/mailW.png"
+);
+g.insertarItemContacto(link,
   "GitHub",
   "github.com/EmilianoM7",
   "https://github.com/EmilianoM7",
