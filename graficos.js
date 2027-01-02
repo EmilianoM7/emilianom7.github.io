@@ -1,146 +1,132 @@
-// GENERACION PAGINA
-const nav = document.createElement("nav");
-const tabs = insertarElemento(nav, "div", "", { class: "tabs", role: "tablist" });
-const main = document.createElement("main");
+// Construcción de elementos. Acá no hay estilos: solo clases definidas en style.css.
 
-document.body.append(nav, main);
-
-// TABS
-const buttons = [];
-const sections = [];
+import { galerias } from "./galerias.js";
 
 
-// Aplica atributos a un elemento a partir de un objeto.
-// - "class" acepta un string o un array de strings.
-// - "dataset" acepta un objeto y crea atributos data-*.
-// - Cualquier otro nombre (id, role, aria-label, title, etc.) usa setAttribute.
-export function aplicarAtributos(el, atributos = {}) {
-  for (const [nombre, valor] of Object.entries(atributos)) {
-    if (nombre === "class") {
-      el.className = Array.isArray(valor) ? valor.join(" ") : valor;
-    } else if (nombre === "dataset") {
-      Object.assign(el.dataset, valor);
-    } else {
-      el.setAttribute(nombre, valor);
-    }
-  }
-}
-
-// Crea un <section> y lo inserta en "padre" (por defecto el body). Lo devuelve.
-export function generarSection(titulo, atributos = {}, padre = document.body) {
-  const section = document.createElement("section");
-  aplicarAtributos(section, atributos);
-  if (titulo) {
-    const h2 = document.createElement("h2");
-    h2.textContent = titulo;
-    section.appendChild(h2);
-  }
-  padre.appendChild(section);
-  return section;
-}
-
-
-
-// Crea un elemento (etiqueta + texto + atributos) y lo inserta dentro del section recibido.
-export function insertarElemento(section, etiqueta = "p", texto = "", atributos = {}) {
+// Crea un elemento, le aplica atributos y lo agrega a "padre".
+export function crear(padre, etiqueta, texto = "", atributos = {}) {
   const el = document.createElement(etiqueta);
   el.textContent = texto;
-  aplicarAtributos(el, atributos);
-  if (section) {
-    section.appendChild(el);
+  for (const [nombre, valor] of Object.entries(atributos)) {
+    el.setAttribute(nombre, valor);
   }
+  padre?.appendChild(el);
   return el;
 }
 
-// Inserta código HTML (string) al final del section recibido.
-export function insertarHTML(section, html) {
-  section.insertAdjacentHTML("beforeend", html);
-  return section.lastElementChild; // el último elemento insertado
-}
+const nav = crear(document.body, "nav", "", { class: "nav" });
+const tabs = crear(nav, "div", "", { class: "tabs", role: "tablist" });
+const main = crear(document.body, "main", "", { class: "main" });
+const paginas = new Map(); // id -> { boton, panel }
 
-
-// activar una section y ocultar el resto
-export function activar(btn, section) {
-  buttons.forEach(b => {
-    b.classList.remove("active");
-    b.setAttribute("aria-selected", "false");
-  });
-  sections.forEach(s => s.classList.remove("active"));
-
-  btn.classList.add("active");
-  btn.setAttribute("aria-selected", "true");
-  section.classList.add("active");
-}
-
-// Agrega un botón (y su section) uno a uno.
-export function agregarTab(texto, id) {
-  const section = generarSection(texto, { id, role: "tabpanel" }, main);
-  const btn = insertarElemento(tabs, "button", texto, {
-    class: "tab-btn",
-    type: "button",
-    role: "tab",
-    "aria-selected": "false",
-    "aria-controls": id
-  });
-
-  btn.addEventListener("click", () => activar(btn, section));
-
-  buttons.push(btn);
-  sections.push(section);
-
-  // El primero que se agrega queda activo.
-  if (buttons.length === 1) activar(btn, section);
-
-  return { btn, section };
-}
-
-export function insertarSubtitulo(padre = document.body, texto){
-  const h2 = document.createElement("h2");
-  h2.textContent = texto;
-  padre.appendChild(h2);
-}
-
-// agregar entrada 
-export function insertarEntrada(section, titulo, subtitulo, parrafo, link, logo, imagenes) {
-  const entrada = insertarElemento(section.section,"div", "", {class:"project"});
-  insertarElemento(entrada, "img","",{src:logo});
-  const divTexto = insertarElemento(entrada,"div", "", {class:"project-body"});
-  insertarElemento(divTexto, "h3",titulo,"");
-  insertarElemento(divTexto, "lbl",subtitulo,"");
-  insertarElemento(divTexto, "p",parrafo,"");
-  if(imagenes){
-    const dov = insertarElemento(divTexto, "div", "", {style:"overflow:scroll"});
-    const tab = insertarElemento(dov, "table");
-    const tr = insertarElemento(tab, "tr");
-    for (let i = 0; i < imagenes.length; i++) {
-      const td = insertarElemento(tr, "td", "");
-      insertarElemento(td, "img", "", {class:"sin-estilo", src:"images/" + imagenes[i], height:"300px"});
-    }
-  }
-  if(link){
-    //const li = insertarElemento(divTexto,"li", "", "");
-    insertarLink(divTexto, "Link al repositorio", link);
-    //insertarItemContacto(divTexto, "", "Link al repositorio", link);
+function activar(id) {
+  for (const [clave, { boton, panel }] of paginas) {
+    boton.setAttribute("aria-selected", String(clave === id));
+    panel.hidden = clave !== id;
   }
 }
 
-// agregar intem contacto
-export function insertarItemContacto(section, titulo, texto, enlace, imagen) {
-  const li = insertarElemento(section,"li", "", "");
-  insertarElemento(li,"span", titulo, "");
-  insertarLink(li, texto, enlace);
-  //insertarElemento(a,"img", "", {src:imagen, class:"icon"})
+// Agrega un botón y su sección. Cada sección tiene su propia URL (#id).
+export function agregarTab(titulo, id) {
+  const boton = crear(tabs, "button", titulo, {
+    class: "tab", type: "button", role: "tab",
+    id: `tab-${id}`, "aria-controls": id,
+  });
+  const panel = crear(main, "section", "", {
+    id, role: "tabpanel", "aria-labelledby": `tab-${id}`,
+  });
+  crear(panel, "h2", titulo, { class: "panel-title" });
+
+  boton.addEventListener("click", () => {
+    activar(id);
+    history.replaceState(null, "", `#${id}`);
+  });
+  paginas.set(id, { boton, panel });
+  return panel;
 }
 
-export function insertarLink(section, texto, enlace) {
-  insertarElemento(section,"a", "-> " + texto, {href:enlace, target:"_blank", rel:"noopener noreferrer"});
+// Muestra la sección indicada en la URL, o la primera.
+export function iniciar() {
+  const mostrar = () => {
+    const id = location.hash.slice(1);
+    activar(paginas.has(id) ? id : paginas.keys().next().value);
+  };
+  window.addEventListener("hashchange", mostrar);
+  mostrar();
+}
+export function insertarEntrada(padre, { titulo, subtitulo, texto, lista, logo, repo, carpeta, stack }) {
+  const entrada = crear(padre, "article", "", { class: "entry" });
+  crear(entrada, "img", "", { class: "entry-logo", src: logo, alt: "" });
+  const cuerpo = crear(entrada, "div", "", { class: "entry-body" });
+  crear(cuerpo, "h3", titulo, { class: "entry-title" });
+  if (subtitulo) crear(cuerpo, "span", subtitulo, { class: "label" });
+  if (stack) insertarIconos(cuerpo, stack, "icons icons-sm");
+  if (texto) crear(cuerpo, "p", texto, { class: "text" });
+  if (lista) {
+    const ul = crear(cuerpo, "ul", "", { class: "entry-list" });
+    lista.forEach((item) => crear(ul, "li", item));
+  }
+  if (carpeta) {
+  const galeria = crear(cuerpo, "div", "", { class: "gallery" });
+  for (const archivo of galerias[carpeta] ?? []) {
+    const descripcion = archivo.replace(/\.[^.]+$/, "").replace(/[-_]/g, " ");
+    crear(galeria, "img", "", {
+      src: `images/${carpeta}/${encodeURIComponent(archivo)}`,
+      alt: `${titulo}: ${descripcion}`,
+      title: descripcion,
+      loading: "lazy",
+    });
+  }
+}
+  if (repo) insertarLink(cuerpo, "Link al repositorio", repo);
 }
 
-export function insertarLinkCV(section) {
-  insertarItemContacto(section,
-    "Curriculum Vitae",
-    "CV_Gustavo_Maldonado.pdf",
-    "files/CV_Gustavo_Maldonado.pdf",
-    ""
-  );
+export function insertarLink(padre, texto, enlace) {
+  return crear(padre, "a", `-> ${texto}`, {
+    class: "link", href: enlace, target: "_blank", rel: "noopener noreferrer",
+  });
+}
+
+export function insertarContactos(padre, contactos) {
+  const ul = crear(padre, "ul", "", { class: "contact-list" });
+  for (const { titulo, texto, enlace } of contactos) {
+    const li = crear(ul, "li", "", { class: "contact-item" });
+    crear(li, "span", titulo, { class: "contact-label" });
+    insertarLink(li, texto, enlace);
+  }
+}
+
+export function insertarStack(padre, { iconos, tabla }) {
+
+  insertarIconos(padre, iconos);
+  
+  const table = crear(padre, "table", "", { class: "stack-table" });
+  const encabezado = crear(crear(table, "thead"), "tr");
+  crear(encabezado, "th", "Área", { scope: "col" });
+  crear(encabezado, "th", "Tecnologías y herramientas", { scope: "col" });
+  const cuerpo = crear(table, "tbody");
+  for (const [area, items] of tabla) {
+    const fila = crear(cuerpo, "tr");
+    crear(fila, "th", area, { scope: "row" });
+    const celda = crear(fila, "td");
+    items.forEach((item) => crear(celda, "span", item, { class: "chip" }));
+  }
+}
+
+const nombres = {
+  cpp: "C++", cs: "C#", js: "JavaScript", ts: "TypeScript",
+  html: "HTML", css: "CSS", mysql: "MySQL", sqlite: "SQLite",
+  postgres: "PostgreSQL", github: "GitHub", androidstudio: "Android Studio",
+};
+
+export function insertarIconos(padre, ids, clase = "icons") {
+  const contenedor = crear(padre, "div", "", { class: clase });
+  for (const id of ids) {
+    const nombre = nombres[id] ?? id[0].toUpperCase() + id.slice(1);
+    crear(contenedor, "img", "", {
+      src: `https://skillicons.dev/icons?i=${id}&theme=dark`,
+      alt: nombre,
+      title: nombre,
+    });
+  }
 }
